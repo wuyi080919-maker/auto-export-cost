@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>汽车计算器</title>
+<meta name="apple-mobile-web-app-title" content="汽车计算器">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16366e">
+<link rel="apple-touch-icon" sizes="180x180" href="app-180.png?v=2">
+<link rel="icon" href="app-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<style>
+*{box-sizing:border-box}
+:root{--blue:#215fea;--ink:#142644;--muted:#62738d;--line:#e3e9f1;--wash:#f3f6fb}
+body{margin:0;background:var(--wash);color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;border:none;background:none;min-width:0}
+button{cursor:pointer;font-weight:550;padding:0}
+button:hover{color:var(--blue)}
+:focus-visible{outline:3px solid #84bcff;outline-offset:1px}
+svg{width:19px;height:19px;vertical-align:middle;flex:none}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1168px;padding:0 24px;margin:auto}
+.flex,header .wrap,nav button,h2,.field,.line,.money,.pick,.rate,.copy,.mobile{display:flex;align-items:center;gap:9px}
+header .wrap,.line,.field,.rate,.mobile{justify-content:space-between}
+header .wrap{height:60px}
+h1{font-size:19px;margin:0;letter-spacing:.4px}
+.logo{display:grid;place-items:center;background:var(--blue);color:white;width:34px;height:34px;border-radius:12px;margin-right:4px}
+.logo svg{width:29px;height:29px}
+#settings{color:var(--muted);font-size:13px;padding:8px}
+#settings:hover{color:var(--blue)}
+nav,.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:#edf2f9;border-radius:10px}
+nav{background:#e4ebf5;margin:14px 0 12px;padding:4px;border-radius:14px}
+nav button{justify-content:center;height:39px;border-radius:9px;font-size:14px;color:#50617b}
+nav button[aria-pressed=true],.copy{background:var(--blue);color:white;box-shadow:0 3px 8px #1239911a}
+main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(340px,1fr);gap:15px;align-items:start;padding-bottom:45px}
+section,aside{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 10px #263d6705}
+section{padding:14px 17px;margin-bottom:11px}
+h2{font-size:15px;margin:0 0 6px}
+.num{font:bold 12px/22px Arial;background:#eaf1ff;color:var(--blue);width:27px;text-align:center;border-radius:7px}
+small,.note{display:block;font-size:11px;color:var(--muted);font-weight:400}
+h2 small{margin-left:auto}
+.field{padding:8px 0}
+.field:last-child{padding-bottom:2px}
+.field+.field{border-top:1px solid #edf1f6}
+.label{font-size:14px;font-weight:550}
+.label small{margin-top:3px}
+.controls{width:55%;display:grid;gap:5px}
+.money{height:35px;border:1px solid #d8e0ed;border-radius:9px;padding:0 12px;background:#fcfdff;color:#687b95;font-weight:500}
+.money:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2865ff12}
+input{width:100%;text-align:right;padding:0;font:600 14px/1.25 Arial;color:var(--ink)}
+input::placeholder{font:400 12px sans-serif;color:#8b99ad}
+input:focus-visible{outline:none}
+.seg button{border-radius:7px;color:#566987;font-size:12px;min-height:29px;padding:4px 2px}
+.seg button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 5px #17365f17;font-weight:650}
+.pick{padding:7px 0;text-align:left}
+.check{border:1.5px solid #c9d4e3;height:18px;width:18px;border-radius:5px;display:grid;place-items:center;color:transparent}
+.check svg{width:14px;height:14px}
+[aria-pressed=true] .check{background:var(--blue);border-color:var(--blue);color:white}
+.option{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.option>div{border:1px solid var(--line);border-radius:10px;padding:0 12px 10px}
+.option>div:has([aria-pressed=true]){border-color:#9ebfff;background:#f6f9ff}
+.option .pick{width:100%;padding-bottom:5px}
+.optional-money{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;margin-top:7px}
+.optional-money .seg{width:94px;padding:2px;gap:2px;background:#e6edf8}
+.optional-money .seg button{padding:0 2px;min-height:31px;font-size:12px}
+.optional-money .seg button[aria-pressed=true]{background:var(--blue);color:white}
+@media(max-width:570px){.optional-money .seg{width:110px}}
+.optional-money .money{min-width:0;padding:0 6px;gap:3px}
+@media(min-width:801px) and (max-width:1100px),(min-width:571px) and (max-width:739px){.option{grid-template-columns:repeat(2,minmax(0,1fr))}}
+aside{position:sticky;top:16px;overflow:hidden}
+.hero{background:#16366e;padding:10px 16px;color:white}
+.balance{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{background:#ffffff20;padding:3px 6px;border-radius:5px;font:bold 11px/16px Arial}
+.hero small{color:#d2e4ff;font-size:12px}
+#total{margin-left:auto;font:650 23px/1.2 Arial;overflow-wrap:anywhere}
+#usd{text-align:right;font:600 16px/1.35 Arial;color:#8ee0ff;overflow-wrap:anywhere}
+.rate{margin-top:6px;border-top:1px solid #ffffff30;padding-top:6px;font-size:12px;color:#e3edff;gap:3px;flex-wrap:wrap}
+.rate input{background:#ffffff18;border:1px solid #ffffff50;border-radius:6px;padding:4px;color:white;text-align:center;width:78px;margin:0 2px}
+.rate input::placeholder{color:#ceddf5}
+.rate input:focus{outline:2px solid #80b5ff}
+.details{padding:13px 16px}
+.line{padding:4px 0;color:#52647f;font-size:12px}
+.line b{color:var(--ink);overflow-wrap:anywhere;text-align:right}
+.line .minus{color:#008775}
+.sum{margin-top:6px;padding:8px 0 2px;border-top:1px dashed #d3deec;font-weight:bold;color:var(--ink)}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.actions button{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:9px}
+#reset{background:#edf2fa;color:#405675}
+#reset:hover{background:#e2eaf7}
+@media(pointer:coarse){
+ html,body,dialog{touch-action:pan-x pan-y}
+ input:focus,select:focus,textarea:focus{font-size:16px}
+ .qty input:focus{padding:1px;font-size:16px}
+}
+.copy:hover{background:#134dd3;color:white}
+
+.mobile,.short{display:none}
+dialog{border:none;border-radius:16px;color:var(--ink);width:min(90vw,400px);padding:24px}
+dialog::backdrop{background:#12254266}
+dialog button{padding:8px 16px;background:var(--wash);border-radius:8px}
+dialog textarea{width:100%;height:240px}
+@media(max-width:930px){
+.wrap{padding:0 14px}main{gap:12px;grid-template-columns:minmax(0,1fr) 315px}
+section{padding:12px}.option{gap:6px}.option>div{padding:0 7px 9px}.controls{width:58%}
+}
+@media(max-width:800px){
+header .wrap{height:48px}h1{font-size:16px}input{font-size:16px}.seg button{min-height:31px}.logo{width:32px;height:32px;border-radius:9px}.logo svg{width:24px;height:24px}
+main{display:flex;flex-direction:column;padding:9px 0 calc(122px + env(safe-area-inset-bottom))}
+article,aside{width:100%}aside{position:static;scroll-margin:12px}
+nav,.mobile{position:fixed;left:0;right:0;background:white;z-index:3;margin:0;border-top:1px solid var(--line);border-radius:0}
+nav{bottom:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));gap:0}
+nav button{height:45px;flex-direction:column;font-size:11px;gap:2px}
+nav button[aria-pressed=true]{color:var(--blue);background:#edf4ff;box-shadow:none}
+.mobile{display:flex;bottom:calc(54px + env(safe-area-inset-bottom));padding:5px 12px;box-shadow:0 -4px 15px #1029570a;font-size:12px;text-align:left}
+.mobile strong{color:var(--blue);font-size:15px;overflow-wrap:anywhere}
+.mobile span:last-child{white-space:nowrap}
+.long{display:none}.short{display:inline}
+}
+@media(max-width:570px){
+.wrap{padding:0 10px}section{padding:10px 12px;margin-bottom:8px;border-radius:14px}
+.field{display:block;padding:7px 0}.controls{width:100%;margin-top:4px}
+.label{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:baseline;font-size:13px}
+.label small{margin:0}h2{margin-bottom:3px;font-size:14px}
+.option{display:block}.option>div{padding:0 9px 6px;margin-top:5px}
+.option .pick{padding-top:6px}.option small{padding-left:27px}
+#settings{padding:4px;gap:4px}.hero{padding:9px 12px}#total{font-size:20px}
+}
+.payment{display:grid;gap:6px}
+.pay-row{display:grid;grid-template-columns:1fr 146px 35%;align-items:center;gap:8px;font-size:13px}
+.pay-total{display:flex;justify-content:space-between;color:var(--blue);font-weight:600}
+.tax-options .seg{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
+.tax-options.used-tax .seg{grid-template-columns:repeat(6,minmax(0,1fr))}
+.used-tax button{grid-column:span 2}
+.used-tax button:nth-child(n+4){grid-column:span 3}
+.logo img{width:100%;border-radius:9px}
+.qty{display:flex;align-items:center;margin-left:auto;gap:3px;font-weight:500;font-size:12px}
+.qty input{width:46px;font-size:14px;text-align:center;background:#f3f7ff;color:var(--blue);padding:2px;border:1px solid #c8d9f7;border-radius:6px}
+.usd-pair{display:grid;grid-template-columns:min(112px,40%) minmax(0,1fr);gap:6px}
+.usd-pair .money{padding:0 8px;gap:4px;white-space:nowrap;font-size:12px}
+.usd-pair .money:first-child{padding:0 4px;gap:2px;font-size:11px}
+.usd-pair .money:first-child input{text-align:center}
+.usd-pair .money:has(input:placeholder-shown) span,#priceHint:empty{display:none}
+.usd-pair input[data-field=usdRate]::placeholder{font-size:11px}
+.usd-pair .money:focus-within input[data-field=usdRate]{font-size:16px}
+.usd-pair .money:focus-within:has([data-field=usdRate]) span,.usd-pair.precise .money span{display:none}
+.pay-base{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pay-base>div,.pay-row>*{min-width:0}
+.pay-base small{margin-bottom:3px}
+.pay-base .money,.pay-row .money{padding:0 8px;gap:4px;font-size:12px}
+.pay-info{background:#f0f5ff;border-radius:7px;padding:6px 8px;font-size:12px;color:#244780;overflow-wrap:anywhere}
+.pay-info.warn{color:#a24306;background:#fff4df}
+#lines small{overflow-wrap:anywhere}
+.money select{border:0;background:none;color:var(--muted);font-size:12px;padding:0}
+#copy:disabled{opacity:.5;cursor:default}
+@media(max-width:359px){.pay-base{grid-template-columns:100%}}
+@media(max-width:570px){
+.pay-row{grid-template-columns:clamp(94px,26vw,116px) clamp(94px,26vw,124px) minmax(0,1fr);gap:5px;font-size:12px;white-space:nowrap}
+.pay-row .seg{padding:2px;gap:2px}
+.pay-row .seg button{font-size:12px;padding:0}
+.pay-row .money{padding:0 5px;gap:2px}
+.pay-row select{font-size:11px;max-width:52px}
+.pay-row .money:has(select){padding-left:2px}
+}
+@media(max-width:359px){
+.pay-row{grid-template-columns:83px 82px minmax(0,1fr);font-size:11px;gap:3px}
+.pay-row .seg button{font-size:11px}
+.pay-row select{font-size:10px;max-width:46px}
+.pay-row .money{padding:0 3px;gap:1px}
+}
+ .direct-tax{position:relative}
+.direct-tax .seg{position:absolute;left:2px;top:2px;width:96px;height:31px;padding:2px;gap:2px}
+.direct-tax .seg button{min-height:0;padding:0}
+.direct-tax .money{padding-left:106px;padding-right:9px;gap:4px}
+.option>div,.option .pick{min-width:0;overflow-wrap:anywhere}
+.option .check{flex:none}
+.line{overflow-wrap:anywhere}
+.extra-item,.extra-label{display:grid;grid-template-columns:104px 74px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:7px 0}
+.extra-label{color:var(--muted);font-size:12px}
+.extra-label span:nth-child(2){text-align:center}
+.extra-item{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.extra-item input,.extra-item textarea{width:100%;min-width:0;border:1px solid #d8e0ed;border-radius:7px;padding:6px;font-size:14px;line-height:20px;text-align:left;color:var(--ink)}
+.extra-item textarea{height:54px;min-height:34px;grid-column:3;grid-row:1;resize:vertical;font:13px/20px sans-serif}
+.extra-item button{color:#aa3642;padding:8px 0;font-size:12px;grid-column:4;grid-row:1}
+.extra-item label{grid-column:2;grid-row:1}
+.extra-item label input{text-align:center}
+@media(max-width:600px){
+.extra-item,.extra-label{grid-template-columns:90px 56px minmax(0,1fr) 30px;gap:4px}
+.extra-label{font-size:11px}
+.extra-item input,.extra-item textarea{font-size:13px;padding:6px 4px}
+.extra-item textarea{field-sizing:content;min-height:34px;height:auto;resize:none}
+.extra-item input:focus,.extra-item textarea:focus{font-size:16px}
+}
+#addExtra{width:100%;color:var(--blue)}
+#extraError{color:#aa3642;margin-top:4px}
+[hidden]{display:none!important}
+.trade-note{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#52647f}
+#tradeNotes textarea,#routeForm textarea{font:14px/1.4 sans-serif;resize:vertical;padding:7px;border-radius:7px;border:1px solid #ccd8ea;color:var(--ink);height:74px}
+#freight{margin:12px 0 calc(80px + env(safe-area-inset-bottom))}
+#freight h2{justify-content:space-between}
+.primary{background:var(--blue);color:white;border-radius:8px;padding:8px 12px;font-size:13px}
+.primary:hover{color:white;background:#1544ce}
+#routeSearch,.route-entry input{border:1px solid #d8e0ed;border-radius:8px;height:36px;padding:0 8px;font-size:14px;text-align:left;width:100%;min-width:0;color:var(--ink);background:white}
+#routeSearch{margin-bottom:10px;font-weight:400}
+#routes section{--inset:14px;padding:0;overflow:hidden;border-radius:12px}
+#routes h2,#routes h3{margin:0;display:flex;align-items:center;justify-content:space-between}
+#routes h2{background:#405a75;color:#fff;padding:0 var(--inset);font-size:18px;line-height:1.45;gap:10px}
+#routes .fold{-webkit-tap-highlight-color:rgba(80,90,100,.08);flex:1;display:flex;align-items:center;justify-content:space-between;padding:11px 0;font-weight:650;text-align:left}
+#routes .fold:hover{color:inherit}
+#routes .fold:after{content:"";width:7px;height:7px;border:solid #d6e4f2;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 4px 4px}
+#routes .fold[aria-expanded=true]:after{transform:rotate(225deg);margin:4px 4px 0}
+#routes h2 svg{width:21px;height:21px;color:#e4effa}
+#routes h3{background:#bfd2e4;color:#203c56;font-size:14px;padding:3px 5px 3px 9px;border-radius:7px}
+#routes h3 svg{width:16px;height:16px;color:#365571}
+#routes .route-body{padding:0 var(--inset) 10px}
+#routes .land-mode{padding-top:8px}
+#routes h2 button[data-transport]{color:white;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff47}
+#routes button[data-transport]{color:#294663;background:#ffffffbd;border-radius:6px;padding:5px 12px;font-size:12px}
+#routes .customs-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(76px,1fr)}
+#routes .customs-cols .route-memo{grid-column:2;grid-row:auto}
+#routeForm .customs-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+#routeForm .customs-entry textarea{margin-top:4px;height:36px;min-height:36px;width:100%;padding:5px}
+.route-move{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.route-move button{padding:6px 10px;color:#294f78;background:#e7f1fb;border-radius:7px}
+.route-move button:disabled{color:#8796a6;background:#f2f5f8;cursor:default}
+.route-entry{scroll-margin-top:64px}
+.route-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.18fr);gap:6px}
+.route-cols{display:grid;grid-template-columns:90px repeat(2,minmax(0,1fr)) minmax(120px,.7fr);gap:4px 8px;align-items:start;padding-top:7px;overflow-wrap:anywhere}
+.route-cols>:last-child,.route-cols b{text-align:right}
+.route-cols b{color:#1856ac}
+.route-record{background:#edf5fc;border-radius:7px;margin-top:5px}
+.route-record .route-cols{padding:7px 6px;border-radius:inherit}
+small.route-cols{padding-inline:6px;color:#536b83}
+.customs-cols .route-memo{white-space:pre-wrap;font-size:12px;color:var(--muted)}
+button.route-cols{width:100%;text-align:left;font-weight:500;min-height:40px;align-items:center}
+button.route-cols:hover{color:inherit}
+@media(hover:hover){button.route-cols:hover{background:#deeeff}}
+.route-type{font-weight:650;font-size:12px;color:#596578}
+.route-type[data-type="笼车"]{color:#1763bc}
+.route-type[data-type="小板"]{color:#087466}
+.route-type[data-type="普通货车"]{color:#ad5107}
+.route-type[data-type="自驾"]{color:#7244bd}
+.route-type[data-type="滚装"]{color:#007680}
+.route-type[data-type="拼柜"]{color:#6a45a3}
+.route-type[data-type="集装箱"]{color:#4056b3}
+.route-type small{font-weight:500;margin-top:2px}
+.route-cost b{display:block}
+#memoDialog{width:min(90vw,380px);padding:16px}
+#memoTitle{overflow-wrap:anywhere}
+#memoInput{height:110px;max-height:35vh;resize:vertical;margin:8px 0;border:1px solid #ccd8ea;border-radius:8px;padding:9px;color:var(--ink);font:16px/1.4 sans-serif}
+#memoForm .flex{justify-content:flex-end}
+@media(max-width:600px){
+ .route-entry:not(.customs-entry){grid-template-columns:minmax(clamp(80px,calc(60vw - 110px),124px),1.1fr) minmax(min(30vw,114px),1fr) minmax(0,.82fr)}
+ .route-cols b,button.route-cols{font-size:12px}
+}
+.route-scroll{overflow-x:auto;scrollbar-width:thin}
+.route-fit{overflow:hidden}
+.route-table{display:grid;width:max-content;min-width:100%;grid-template-columns:max-content minmax(max-content,1fr) minmax(max-content,1fr) max-content;column-gap:8px;transform-origin:left center}
+.route-table .route-record,.route-table .route-cols{grid-column:1/-1;display:grid;grid-template-columns:subgrid;column-gap:inherit;white-space:nowrap;overflow-wrap:normal}
+.route-table .route-type small{display:inline;margin-left:4px}
+#fees-ship .route-cols>:nth-child(2){margin-right:12px}
+#fees-ship .route-cols>:nth-child(3){margin-left:-12px}
+#fees-ship .route-type{align-self:start;position:relative;top:-2px;line-height:14px}
+#fees-ship .route-type small{display:block;font-size:9px;line-height:11px;margin:0;color:#3c526e}
+.route-table .route-cols>:first-child{padding-left:1px}
+@media(max-width:600px){
+ .route-table{column-gap:5px}
+ .route-table .route-cols,.route-table .route-cols b,.route-table .route-type{font-size:12px}
+ .route-table small.route-cols{font-size:11px}
+}
+.route-entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.route-entry label{min-width:0;font-size:12px;color:var(--muted)}
+.route-entry textarea{grid-column:1/-1;width:100%;min-width:0}
+.route-entry input{margin-top:4px;font-weight:500}
+.route-entry input[name=quote]{text-align:right}
+.route-move .remove-route{color:#b3342b;background:#fff1f0}
+#addRoute{margin-top:10px;width:100%;background:#edf3ff;color:var(--blue);padding:10px;border-radius:8px}
+.error{color:#aa3642}
+#routeError:not(:empty){margin:10px 0}
+@media(max-width:600px){
+ #routeForm input:focus,#routeSearch:focus,#tradeNotes textarea:focus,#routeForm textarea:focus{font-size:16px}
+ .route-entry input{padding:0 4px;font-size:13px}
+ #routes section{--inset:10px}
+}
+.settings-page{min-height:100vh;min-height:100dvh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.settings-bar{position:sticky;top:0;z-index:4;background:white;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.settings-bar>div,.settings-body{max-width:780px;margin:auto;padding:0 16px}
+.settings-bar>div{height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.settings-bar h1{font-size:17px;letter-spacing:0}
+.settings-bar button:first-child{justify-self:start;color:var(--blue);display:flex;align-items:center;gap:2px;padding:9px 0}
+.settings-bar button:last-child{justify-self:end;padding:7px 16px}
+.settings-body{padding-top:16px}
+#packagePanel .actions{margin-top:8px;gap:8px}
+#packagePanel button{height:34px;font-size:13px;font-weight:600}
+#importPack{background:#eaf4ff;color:var(--blue)}
+#packageStatus:not(:empty){display:block;margin-top:6px;color:var(--blue)}
+.settings-body section{margin-bottom:12px}
+.settings-body h2{font-size:15px;margin-bottom:5px}
+.settings-rate{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.settings-rate .money{width:45%;max-width:250px;gap:6px;white-space:nowrap}
+.settings-rate .money input{text-align:center}
+#tradeNotes label{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;gap:6px;margin-top:10px}
+#tradeNotes b{background:#edf3ff;color:#2457b6;text-align:center;border-radius:6px;padding:6px 0;font:600 12px/16px Arial}
+#tradeNotes textarea{height:auto;min-height:48px;line-height:1.45;field-sizing:content;resize:vertical;overflow-wrap:anywhere}
+#addExtra{padding:10px;border-radius:8px;background:#edf3ff}
+#settingsError:not(:empty),#extraError:not(:empty){padding:8px;background:#fff1e6}
+.settings-body input,.settings-body textarea{scroll-margin-top:85px}
+@media(max-width:570px){
+.settings-bar>div{height:48px;padding:0 12px}
+.settings-body{padding:10px}
+.settings-rate{display:block}
+.settings-rate .money{width:100%;max-width:none;margin-top:8px}
+#tradeNotes label{grid-template-columns:42px minmax(0,1fr);gap:7px}
+#tradeNotes textarea{font-size:13px}
+}
+.road-controls{grid-column:1/-1}
+.sea-controls{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sea-controls .seg{width:145px;padding:2px}
+.sea-controls .sea-options{width:min(100%,300px);display:grid;grid-template-columns:repeat(3,1fr)}
+@media(max-width:540px){.sea-controls .sea-options{width:100%}}
+.sea-controls label{flex:1;min-width:126px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.sea-controls select{flex:1;min-width:0;width:100%;height:36px;border:1px solid #c6d6ee;border-radius:8px;background:#f5f8ff;color:var(--ink);padding:0 3px;font-size:13px}
+.sea-controls .other-size{flex-basis:100%}
+.sea-controls .other-size input{margin:0}
+.sea-amount{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.sea-amount b{color:var(--ink);margin-top:4px}
+@media(max-width:370px){.sea-controls .seg{width:100%}}
+h2:has(#vehicleNo){white-space:nowrap;gap:6px}
+h2 small:has(#vehicleNo){display:flex;align-items:center;flex:1;min-width:0;gap:5px}
+#vehicleNo{width:min(100%,180px);min-width:0;margin:0 auto;padding:3px 4px;border:1px solid #d8e0ed;border-radius:6px;font-size:14px;text-align:center}
+#vehicleNo:focus{outline:2px solid #84bcff}
+h2:has(#vehicleNo) .qty{flex:none}
+.balance-note{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px}
+#vehicleRef{overflow-wrap:anywhere}
+#usd{margin-left:auto}
+#total,#usd{font-size:18px;line-height:1.4}
+@media(max-width:360px){#total,#usd{font-size:16px}}
+@media(pointer:coarse){#vehicleNo:focus{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="calculator"><header><div class="wrap"><div class="flex"><div class="logo" id="logo"></div><h1>汽车计算器</h1></div><button class="flex" id="settings" aria-controls="preferences">设置</button></div></header>
+<div class="wrap">
+<nav aria-label="出口通道与费用参考"></nav>
+<div id="freight" hidden>
+<input id="routeSearch" type="search" aria-label="搜索运价" placeholder="搜索地点、口岸、运输方式或备注">
+<div id="routes"></div>
+<small>运价仅供参考，保存在当前浏览器，不计入车辆报价。</small>
+</div>
+<main>
+<article><div id="fields"></div></article>
+<aside id="summary">
+<div class="hero">
+
+<div class="balance"><span class="badge" id="trade"></span>
+<small id="orderTitle">人民币合计</small><div id="total"></div></div>
+<div class="balance-note"><small id="vehicleRef" hidden></small><div id="usd"></div></div>
+<label class="rate"><span id="rateHint"></span><span>1 USD = <input id="fx" inputmode="decimal" aria-label="美元汇率" placeholder="汇率"> CNY</span></label>
+</div>
+<div class="details"><h2>费用明细</h2><div id="lines"></div><div class="actions"><button class="copy" id="copy">复制</button><button id="reset">重置</button></div></div>
+</aside>
+</main></div>
+<button class="mobile" id="jump"></button>
+</div>
+<div id="routeEditor" class="settings-page" hidden>
+<form id="routeForm">
+<div class="settings-bar"><div>
+<button type="button" id="cancelRoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg>返回</button>
+<h1 id="routeTitle" tabindex="-1"></h1><button type="submit" class="primary">保存</button>
+</div></div>
+<div class="settings-body"><section>
+<small id="routeTip">费用可填写币种和单位，如 800 USD / 辆。点保存后生效。</small>
+<div id="routeRows"></div>
+<button id="addRoute" type="button">＋ 添加一条</button>
+<small class="error" id="routeError" role="alert"></small>
+</section></div></form></div>
+<div class="settings-page" id="preferences" hidden>
+<form id="settingsForm">
+<div class="settings-bar"><div>
+<button type="button" id="cancelSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg>返回</button>
+<h1 tabindex="-1">设置</h1><button class="primary" type="submit">保存</button>
+</div></div><div class="settings-body">
+<small id="settingsError" class="error" role="alert"></small>
+<section id="packagePanel"><h2>移动数据包</h2>
+<small>迁移汇率、贸易备注、可选费用、费用参考和三个通道的填写内容。</small>
+<div class="actions"><button type="button" id="importPack">导入数据包</button><button type="button" class="primary" id="exportPack">导出数据包</button></div>
+<input type="file" id="packFile" accept=".json,application/json" hidden>
+<small id="packageStatus" role="status"></small></section>
+<section class="settings-rate"><div><h2><label for="settingsFx">美元汇率</label></h2>
+<small>三个通道共用，留空可清除汇率。</small></div>
+<label class="money">1 USD = <input id="settingsFx" inputmode="decimal" placeholder="输入汇率" autocomplete="off"> CNY</label></section>
+<section id="tradePanel"><h2>贸易方式备注</h2><small>修改后，三个通道都会显示新备注。</small><div id="tradeNotes"></div></section>
+<section id="extrasEditor"><h2>编辑可选费用</h2><small>三个通道共用，保存在此浏览器。勾选后按每辆计费。</small>
+<div class="extra-label"><span>费用抬头</span><span>单价 元/辆</span><span>备注</span></div>
+<div id="extraRows"></div>
+<button id="addExtra" type="button">＋ 新增费用</button>
+<small id="extraError" role="alert"></small>
+</section>
+</div></form></div>
+<dialog id="memoDialog" aria-labelledby="memoTitle">
+<form id="memoForm">
+<h2 id="memoTitle" tabindex="-1" autofocus>运价备注</h2>
+<small id="memoRoute"></small>
+<textarea id="memoInput" aria-labelledby="memoTitle" maxlength="1000" placeholder="填写备注"></textarea>
+<small class="error" id="memoError" role="alert"></small>
+<div class="flex"><button type="button" id="memoCancel">取消</button><button type="submit" class="primary">保存</button></div>
+</form></dialog>
+<dialog id="dialog"><form method="dialog"><h2 id="prompt"></h2><textarea readonly hidden></textarea><div class="flex" style="justify-content:flex-end"><button value="cancel">取消</button><button value="confirm" style="color:var(--blue)">确定</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+ car:'M3 11l2-6h14l2 6M3 11h18l1 3v5h-3v-2H5v2H2v-5zM6 14h2m8 0h2M1 9l2 1m18 0 2-1',
+ tool:'M14 6a5 5 0 0 0-1 5L3 19a2 2 0 0 0 3 3l9-10a5 5 0 0 0 6-6l-4 3-2-2 3-4q-3 0-4 3Z',
+ history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+ truck:'M2 17V5h12v12H8M14 9h4l4 5v3h-2M14 17h2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ rail:'M5 5Q5 2 12 2T19 5V15Q19 18 16 18H8Q5 18 5 15ZM5 11H19M12 3V11M8 14h1m6 0h1M8 18l-3 4m11-4 3 4M7 20h10',
+ plane:'M3 17l7-7-7-5 2-2 10 3 4-4q3-1 3 2l-4 5 3 10-2 2-5-7-7 7-4 1 1-3-2-2Z',
+ customs:'M5 3h9l5 5v13H5zM14 3v6h5M8 9h3M8 14l3 3 5-5',
+ ship:'M3 13l9-3 9 3-3 6-6-2-6 2zM6 12V6h12v6M10 6V3h4v3M12 10v7M2 21l4 1 6-2 6 2 4-1',
+ settings:'M10 2h4l.7 2.6 2.1 1.2 2.6-.7 2 3.5-1.9 1.9v3l1.9 1.9-2 3.5-2.6-.7-2.1 1.2L14 22h-4l-.7-2.6-2.1-1.2-2.6.7-2-3.5 1.9-1.9v-3L2.6 8.6l2-3.5 2.6.7 2.1-1.2zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+ check:'M4 12l5 5L20 6',
+ copy:'M9 8h12v13H9zM5 16H3V3h12v2'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+$('logo').innerHTML='<img alt="" src="data:image/png;base64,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">'
+$('reset').insertAdjacentHTML('afterbegin',icon('reset'))
+$('settings').insertAdjacentHTML('afterbegin',icon('settings'))
+const copyLabel=icon('copy')+'复制'
+const settingsFx=$('settingsFx')
+const positions={calculator:0,preferences:0,routeEditor:0}
+let screenId='calculator'
+history.scrollRestoration='manual'
+function showScreen(id,restore=false){
+ positions[screenId]=window.scrollY
+ $(screenId).hidden=true
+ screenId=id
+ $(id).hidden=false
+ if(id!=='calculator')$(id).querySelector('h1').focus({preventScroll:true})
+ window.scrollTo(0,restore?positions[id]:0)
+}
+function openScreen(id){
+ history.pushState({screen:id,mode:id==='routeEditor'?editingMode:null},'','#'+id)
+ showScreen(id)
+}
+window.addEventListener('popstate',e=>{
+ const id=e.state?.screen
+ showScreen(id==='routeEditor'?'routeEditor':id==='preferences'?'preferences':'calculator',true)
+})
+function loadSettings(){
+ $('packageStatus').textContent=''
+ settingsFx.value=fx
+ settingsFx.setCustomValidity('')
+ $('settingsError').textContent=''
+ $('tradeNotes').innerHTML=tradeNames.map((name,i)=>'<label><b>'+name+'</b><textarea rows="2" aria-label="'+name+' 备注" maxlength="600">'+escapeHTML(tradeNotes[i])+'</textarea></label>').join('')
+ extraRows.replaceChildren()
+ extras.forEach(editRow)
+ $('extraError').textContent=''
+}
+$('settings').onclick=()=>{
+ loadSettings()
+ openScreen('preferences')
+}
+$('cancelSettings').onclick=()=>history.back()
+settingsFx.oninput=()=>settingsFx.setCustomValidity('')
+function readSettings(){
+ const next=settingsFx.value.trim().replace('。','.')
+ if(next&&(!/^\d{0,4}(\.\d{0,6})?$/.test(next)||!(+next>0))){
+   settingsFx.setCustomValidity('请填写大于 0 的汇率，最多 6 位小数')
+   settingsFx.reportValidity()
+   return
+ }
+ const draft=Array.from($('tradeNotes').querySelectorAll('textarea'),el=>el.value.trim())
+ const items=readExtras()
+ if(!items)return
+ return {next,draft,items}
+}
+function removeDeletedFees(page,items){
+ for(const [key] of extras){
+   if(!items.some(item=>item[0]===key)){delete page[key];delete page[key+'On'];delete page[key+'USD'];delete page[key+'Unit']}
+ }
+}
+$('settingsForm').onsubmit=e=>{
+ e.preventDefault()
+ const settings=readSettings()
+ if(!settings)return
+ const {next,draft,items}=settings
+ try{
+   const entries=[[fxKey,next]]
+   if(draft.some((item,i)=>item!==tradeNotes[i]))entries.push([noteKey,draft])
+   if(JSON.stringify(items)!==JSON.stringify(extras))entries.push([storageKey,items])
+   saveSettings(entries)
+ }catch{
+   $('settingsError').textContent='保存失败，请检查浏览器存储权限或可用空间。'
+   $('settingsError').scrollIntoView({block:'center'})
+   return
+ }
+ tradeNotes=draft
+ for(const page of pages)removeDeletedFees(page,items)
+ extras=items
+ fx=next
+ render()
+ history.back()
+}
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
+document.addEventListener('touchmove',e=>{
+ if(e.touches.length>1&&e.cancelable)e.preventDefault()
+},{passive:false})
+const names=['新车直出通道','新车改装通道','二手车 / 新转二 180 天']
+const initialExtras=[['lang','车机语言','刷语言约 1,000–1,500 元'],['cert','原产地证','自行申领约 150–300 元'],['test','车辆认证','COC、UN38.3 等']]
+const storageKey='autoCalculator.extras.v1'
+const validAmount=v=>/^\d{1,9}(\.\d{1,2})?$/.test(v)||v===''
+const escapeHTML=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let extras=initialExtras.map(item=>[...item,''])
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey))
+ if(Array.isArray(saved)&&saved.every(item=>Array.isArray(item)&&item.length===4&&item.every(v=>typeof v==='string')&&/^(lang|cert|test|extra_\d+)$/.test(item[0])&&validAmount(item[3])))extras=saved
+}catch{}
+const extraRows=$('extraRows')
+let nextId=Date.now()
+function editRow([key,name,hint,amount]){
+ const row=document.createElement('div')
+ row.className='extra-item'
+ row.dataset.id=key
+ row.innerHTML='<input aria-label="费用抬头" placeholder="费用抬头" maxlength="30" required><textarea rows="1" aria-label="备注" placeholder="填写备注" maxlength="300"></textarea><label><input aria-label="默认单价" inputmode="decimal" placeholder="选填"></label><button type="button">删除</button>'
+ row.children[0].value=name
+ row.children[1].value=hint
+ row.querySelector('[aria-label="默认单价"]').value=amount
+ row.lastElementChild.onclick=()=>row.remove()
+ extraRows.append(row)
+ return row
+}
+$('addExtra').onclick=()=>editRow(['extra_'+nextId++,'','','']).firstElementChild.focus()
+function readExtras(){
+ $('extraError').textContent=''
+ const items=[]
+ for(const row of extraRows.children){
+   const [label,hint]=row.children
+   const price=row.querySelector('[aria-label="默认单价"]')
+   const name=label.value.trim(),amount=price.value.trim().replace(/[,，]/g,'')
+   if(!name||items.some(item=>item[1]===name)){
+     $('extraError').textContent='请填写不重复的费用名称'
+     label.focus();return
+   }
+   if(!validAmount(amount)){
+     $('extraError').textContent='请填写非负单价，最多 9 位整数和 2 位小数'
+     price.focus();return
+   }
+   items.push([row.dataset.id,name,hint.value.trim(),amount])
+ }
+ return items
+}
+function optionalAmount(key,title,amount){
+ const usd=!!s[key+'Unit']
+ const choices='<div role="group" aria-label="'+title+'币种">'+group(key+'Unit',['人民币','美金'])+'</div>'
+ return '<div class="optional-money">'+choices+input(usd?key+'USD':key,title,'金额',false,usd?'$':'¥',usd?'':amount)+'</div>'
+}
+function optionalFields(){
+ const cards=extras.map(([key,name,hint,amount])=>{
+   const title=escapeHTML(name)
+   const description=[escapeHTML(hint),amount?'默认 ¥ '+fmt(+amount)+' / 辆':''].filter(Boolean).join('<br>')||'按每辆填写金额'
+   return '<div><button class="pick" data-toggle="'+key+'" aria-pressed="'+!!s[key+'On']+'"><span class="check">'+icon('check')+'</span>'+title+'</button><small>'+description+'</small>'+(s[key+'On']?optionalAmount(key,title,amount):'')+'</div>'
+ }).join('')
+ return cards?'<div class="option">'+cards+'</div>':'<small>在「设置」→「编辑可选费用」中新增费用</small>'
+}
+const usedFees=[
+ ['repair','车辆整备','维修整备约 1,000–2,000 元'],
+ ['inspect','三方检测','约 80–200 元'],
+ ['access','试点通道','出口试点企业资质约 1,000–2,000 元'],
+ ['insurance','车辆保险','交强险约 800–1,300 元'],
+ ['transfer','过户背户','公司背户及出口待转移约 500–1,000 元'],
+ ['cancel','车辆注销','车管所注销约 100–200 元']]
+const tradeNames=['EXW','FCA','FOB','CIF','DDP']
+const noteKey='autoCalculator.tradeNotes.v1'
+let tradeNotes=[
+ 'EXW 不加口岸或港口费用。',
+ '出口报关（约 100–200 元）、口岸操作费（如有）、其他交付费用等。',
+ '港杂、申报、报关、文件、内装、捆扎、装船及其他操作费用等，约 2,000–2,500 元。',
+ '装运港报关、港杂、装船及其他操作费，另计至目的港的国际海运费和货运保险。',
+ '起运地费用、国际运输、货运保险（如有）、目的地清关、进口税费及约定地点配送费。'
+]
+try{
+ const stored=JSON.parse(localStorage.getItem(noteKey))
+ if(Array.isArray(stored)&&stored.length===5&&stored.every(v=>typeof v==='string'))tradeNotes=stored
+}catch{}
+const landFee=['land','报关及交付费用','']
+const seaFee=['sea','港口及装船费用','']
+const cargoInsurance=['cargoInsurance','货运保险','每辆分摊的运输保险费']
+const tradeFees=[
+ [],[landFee],[seaFee],
+ [seaFee,['oceanFreight','国际海运费','至目的港'],cargoInsurance],
+ [['originFee','起运地费用','出口报关、口岸或港口费用'],['intlFreight','国际运输费','至目的国'],cargoInsurance,
+ ['clearance','目的地清关及港杂费','不含进口税费'],['duty','进口关税及其他税费','按实际承担金额填写'],['delivery','目的地配送费','至约定交付地点']]
+]
+function tradeFields(){
+ const note=tradeNotes[s.port]
+ return group('port',tradeNames)+(note?'<small class="trade-note">'+escapeHTML(note)+'</small>':'')+tradeFees[s.port].map(([k,t])=>amount([k,t,''])).join('')
+}
+const fresh=i=>({qty:'1',priceUnit:0,currency:0,tax:0,ship:0,mode:0,modeHK:0,taxMode:0,port:0,feeRate:'',channel:'5',self:0,tools:i===1?'500':''})
+let pages=names.map((_,i)=>fresh(i)),current=0,s=pages[0],fx='',report=''
+const priceTitle=()=>current?'车辆采购成本':'车辆价格'
+const val=k=>Number(s[k])||0
+const taxRates=[[13,9],[13,9,0],[5,13,9,0]]
+const customTax=()=>current?s.tax===taxRates[current].length:s.tax===1&&s.self===2
+const taxRate=()=>customTax()?(s.taxMode?0:val('customRate')):taxRates[current][current?s.tax:s.self]
+function taxEntry(){
+ if(!customTax())return ''
+ if(!current)return '<div class="direct-tax">'+group('taxMode',['费率','金额'])+(s.taxMode?input('customAmount','每辆退税金额（人民币）','每辆退税金额'):input('customRate','自定义退税率','填写退税率',true))+'</div>'
+ const name='退税'
+ return group('taxMode',['按税率','按金额'])+(s.taxMode?input('customAmount',name+'金额','填写'+name+'金额'):input('customRate',name+'率','填写'+name+'率',true))
+}
+const group=(k,items)=>'<div class="seg">'+items.map((t,i)=>'<button data-key="'+k+'" data-index="'+i+'" aria-pressed="'+((s[k]??0)===i)+'">'+t+'</button>').join('')+'</div>'
+function input(k,title,placeholder='请输入金额',pct=false,unit='¥',fallback=''){
+ return '<label class="money">'+(pct?'':unit)+'<input aria-label="'+title+'" inputmode="decimal" autocomplete="off" data-field="'+k+'" value="'+(s[k]??fallback)+'" placeholder="'+placeholder+'">'+(pct?'%':'')+'</label>'
+}
+const field=(title,hint,controls)=>'<div class="field"><div class="label">'+title+'<small>'+hint+'</small></div><div class="controls">'+controls+'</div></div>'
+const amount=([k,title,hint])=>field(title,hint,input(k,title))
+const section=(n,title,body,sub='')=>'<section><h2><span class="num">0'+n+'</span>'+title+'<small>'+sub+'</small></h2>'+body+'</section>'
+const primaryMethods=['厂家国际部/授权收款','改装厂/三方收款','试点/三方收款']
+const currency=()=>['USD','CNH','其他币'][s.currency]
+const scoped=key=>key+'_'+s.currency
+function paymentItems(){
+ return [primaryMethods[current],'自己香港账户'].map((name,i)=>{
+   const suffix=i?'HK':'',mode='mode'+suffix
+   const inCny=s['cny'+suffix]
+   const key=s[mode]?(inCny?'fixedCNY'+suffix:scoped('fee'+suffix)):'feeRate'+suffix
+   return {name,mode,key,inCny,suffix}
+ })
+}
+function paymentField(){
+ const unit=currency()
+ const entries=paymentItems().map(({name,mode,key,inCny,suffix})=>{
+   const selector='<select aria-label="'+name+'手续费币种" data-unit="cny'+suffix+'"><option value="0">'+unit+'</option><option value="1" '+(inCny?'selected':'')+'>CNY</option></select>'
+   return '<div class="pay-row" role="group" aria-label="'+name+'"><span class="long">'+name+'</span><span class="short">'+name.replace(/收款$/,'')+'</span>'+group(mode,['按费率','按金额'])+input(key,name+(s[mode]?'费用':'费率'),suffix?'选填':s[mode]?'金额':'费率',!s[mode],selector)+'</div>'
+ }).join('')
+ const rate=!s.currency&&s.priceUnit?'<small>美元汇率与上方车辆价格共用</small>':'<div class="flex" style="white-space:nowrap">1 '+unit+' = '+input(s.currency?scoped('rate'):'usdRate','收款汇率','人民币汇率',false,'CNY')+'</div>'
+ return '<div class="payment">'+
+ group('currency',['美元','离岸人民币','其他货币'])+rate+
+ '<div class="pay-base"><div><small>整单收款 · 留空按成本估算</small>'+input(scoped('receipt'),'整单收款','自动估算',false,unit)+'</div><div><small>另加利润 · 已含则留空</small>'+input(scoped('profit'),'另加利润','选填',false,unit)+'</div></div>'+
+ '<div class="pay-info" id="basis"></div>'+entries+'<div class="pay-total">整单收款成本<output id="payTotal"></output></div></div>'
+}
+let viewingRoutes=false
+const withoutDate=({date,...row})=>row
+const routeKey='autoCalculator.routes.v1'
+let routes=[],editingMode='陆运'
+const routeGroups=[
+ {title:'陆运',icon:'truck',modes:['陆运','自驾','铁运']},
+ {title:'海运',icon:'ship',modes:['海运']},
+ {title:'空运',icon:'plane',modes:['空运']},
+ {title:'报关',icon:'customs',modes:['报关']}
+]
+const transportModes=routeGroups.flatMap(group=>group.modes)
+try{
+ const saved=JSON.parse(localStorage.getItem(routeKey))
+ if(Array.isArray(saved)&&saved.every(row=>row&&['origin','destination','method','quote','memo'].every(k=>typeof row[k]==='string')))routes=saved.map(withoutDate)
+}catch{}
+function modeOf(row){
+ if(transportModes.includes(row.method))return row.method
+ if(row.method.startsWith('海运'))return '海运'
+ if(row.method.startsWith('铁运'))return '铁运'
+ return row.method==='铁路'?'铁运':'陆运'
+}
+const cargoMode=mode=>mode==='海运'||mode==='铁运'
+const seaTypes=['海运集装箱','海运集装箱拼柜','海运滚装']
+const railTypes=['铁运集装箱','铁运滚装']
+function cargoType(row){
+ if(modeOf(row)==='铁运'){
+   if(railTypes.includes(row.method))return row.method
+   if(row.containerSize||/[／/]\s*(柜|箱)/.test(row.quote))return '铁运集装箱'
+   if(/[／/]\s*(台|辆)/.test(row.quote))return '铁运滚装'
+   return '铁运'
+ }
+ if(seaTypes.includes(row.method))return row.method
+ return /[／/]\s*(柜|箱)/.test(row.quote)||row.containerSize?'海运集装箱':'海运滚装'
+}
+const cargoAmount=text=>text.replace(/\s*[／/]\s*(台|辆|柜|箱)\s*$/,'').trim()
+const cargoLabel=type=>type==='海运集装箱拼柜'?'拼柜':type.slice(2)||'待定'
+const cargoUnit=type=>type.endsWith('集装箱')?'/柜':(type.endsWith('滚装')||type==='海运集装箱拼柜')?'/台':''
+function containerLabel(size){
+ const value=String(size||'').trim()
+ const code=value.toUpperCase().replace(/\s/g,'')
+ if(/^\d{2}(HQ|HC)$/.test(code))return code+' 高柜'
+ if(/^\d{2}GP$/.test(code))return code+' 普柜'
+ return value
+}
+function cargoControls(row,item){
+ const controls=document.createElement('div')
+ controls.className='sea-controls'
+ const sea=editingMode==='海运'
+ const options=(sea?seaTypes:railTypes).map(type=>'<button type="button" data-sea="'+type+'">'+cargoLabel(type)+'</button>').join('')
+ controls.innerHTML='<div class="seg'+(sea?' sea-options':'')+'">'+options+'</div><label>柜型<select name="containerSize" aria-label="柜型尺寸"><option value="">请选择柜型</option><option value="20GP">20GP · 20尺普柜</option><option value="40GP">40GP · 40尺普柜</option><option value="40HQ">40HQ · 40尺高柜</option><option value="45HQ">45HQ · 45尺高柜</option><option value="other">其他尺寸</option></select></label><label class="other-size">自定义柜型<input aria-label="自定义柜型" placeholder="填写柜型和尺寸" maxlength="60"></label>'
+ row.prepend(controls)
+ const size=controls.querySelector('select'),other=controls.querySelector('input')
+ const saved=String(item?.containerSize||'')
+ const preset=Array.from(size.options).find(o=>o.value!=='other'&&(o.value===saved||o.textContent.replace(' · ','')===saved.replace(/[（） ]/g,'')))
+ size.value=preset?preset.value:'other'
+ if(!preset)other.value=saved
+ function toggleSize(){
+   other.disabled=size.disabled||size.value!=='other'
+   other.closest('label').hidden=other.disabled
+   size.setCustomValidity('')
+   other.setCustomValidity('')
+ }
+ size.onchange=toggleSize
+ const price=row.querySelector('[name=quote]')
+ price.placeholder='金额'
+ price.value=cargoAmount(price.value)
+ const wrap=document.createElement('span')
+ wrap.className='sea-amount'
+ const unit=document.createElement('b')
+ price.replaceWith(wrap)
+ wrap.append(price,unit)
+ price.onblur=()=>{price.value=cargoAmount(price.value)}
+ function select(type){
+   row.dataset.method=type
+   unit.textContent=cargoUnit(type)
+   const shared=type==='海运集装箱拼柜'
+   size.options[0].textContent=shared?'选填柜型':'请选择柜型'
+   size.disabled=!shared&&!type.endsWith('集装箱')
+   size.closest('label').hidden=size.disabled
+   toggleSize()
+   for(const button of controls.querySelectorAll('button'))button.setAttribute('aria-pressed',button.dataset.sea===type)
+ }
+ for(const button of controls.querySelectorAll('button'))button.onclick=()=>select(button.dataset.sea)
+ select(item?cargoType(item):editingMode==='铁运'?'铁运集装箱':'海运滚装')
+}
+function roadControls(row,item){
+ const roadTypes=editingMode==='自驾'?['自驾']:['笼车','小板','普通货车']
+ const controls=document.createElement('div')
+ controls.className='seg road-controls'
+ controls.setAttribute('role','group')
+ controls.setAttribute('aria-label',editingMode==='自驾'?'自驾选择':'陆运车型')
+ row.dataset.roadType=roadTypes.includes(item?.roadType)?item.roadType:''
+ for(const type of roadTypes){
+   const button=document.createElement('button')
+   button.type='button'
+   button.textContent=type
+   button.setAttribute('aria-pressed',row.dataset.roadType===type)
+   button.onclick=()=>{
+     row.dataset.roadType=row.dataset.roadType===type?'':type
+     for(const choice of controls.children)choice.setAttribute('aria-pressed',choice.textContent===row.dataset.roadType)
+   }
+   controls.append(button)
+ }
+ row.prepend(controls)
+}
+const openedGroups=new Set()
+function customsData(item){
+ if(!item)return {port:'',memo:'',quote:''}
+ if(item.port)return item
+ return {...item,port:item.destination||item.origin,memo:[item.destination&&item.origin?'原出发地：'+item.origin:'',item.memo].filter(Boolean).join(' · ')}
+}
+function routeLabel(row,mode){
+ if(mode==='空运')return '待定'
+ if(mode==='自驾')return '自驾'
+ if(cargoMode(mode))return cargoLabel(cargoType(row))
+ return row.roadType||(row.method==='陆运'?'待定':row.method)
+}
+function openMemo(row){
+ const dialog=$('memoDialog')
+ const customs=row.method==='报关'
+ const entry=customs?customsData(row):row
+ $('memoTitle').textContent=customs?'报关备注':'运价备注'
+ $('memoInput').maxLength=customs?1200:1000
+ $('memoRoute').textContent=customs?entry.port:row.origin+' → '+row.destination+' · '+routeLabel(row,modeOf(row))
+ $('memoInput').value=entry.memo
+ $('memoError').textContent=''
+ $('memoCancel').onclick=()=>dialog.close()
+ $('memoForm').onsubmit=e=>{
+   e.preventDefault()
+   const next=routes.map(item=>item===row?{...item,memo:$('memoInput').value.trim()}:item)
+   try{localStorage.setItem(routeKey,JSON.stringify(next))}
+   catch{$('memoError').textContent='保存失败，请检查浏览器存储权限。';return}
+   routes=next
+   dialog.close()
+   showRoutes()
+ }
+ dialog.showModal()
+}
+function fitRouteTable(table){
+ const frame=table.parentElement
+ const available=frame.parentElement.clientWidth
+ if(!available)return
+ frame.style.width='auto'
+ const natural=table.offsetWidth
+ const scale=Math.max(.63,Math.min(1,available/natural))
+ table.style.transform=scale===1?'none':'scaleX('+scale+')'
+ frame.style.width=Math.ceil(natural*scale)+'px'
+}
+const routeObserver=new ResizeObserver(entries=>{
+ for(const {target} of entries)fitRouteTable(target.querySelector('.route-table'))
+})
+function showRoutes(){
+ const q=$('routeSearch').value.trim().toLowerCase()
+ routeObserver.disconnect()
+ const root=$('routes')
+ root.replaceChildren()
+ for(const group of routeGroups){
+   const section=document.createElement('section')
+   const nested=group.modes.length>1
+   const heading='<span class="flex">'+icon(group.icon)+group.title+'</span>'
+   const body=document.createElement('div')
+   body.className='route-body'
+   body.id='fees-'+group.icon
+   const edit=mode=>'<button data-transport="'+mode+'" aria-label="编辑'+mode+'费用">编辑</button>'
+   section.innerHTML='<h2><button class="fold" aria-controls="'+body.id+'">'+heading+'</button>'+(nested?'':edit(group.title))+'</h2>'
+   const fold=section.querySelector('.fold')
+   function expand(open){
+     body.hidden=!open
+     fold.setAttribute('aria-expanded',String(open))
+   }
+   expand(!!q||openedGroups.has(group.title))
+   fold.onclick=()=>{
+     if(body.hidden)openedGroups.add(group.title)
+     else openedGroups.delete(group.title)
+     expand(body.hidden)
+   }
+   section.append(body)
+   for(const mode of group.modes){
+     const entries=routes.filter(row=>modeOf(row)===mode&&[group.title,mode,mode==='报关'?'':routeLabel(row,mode),containerLabel(row.containerSize),...Object.values(row)].join(' ').toLowerCase().includes(q))
+     if(q&&!entries.length&&!mode.includes(q)&&!group.title.includes(q))continue
+     const block=nested?document.createElement('div'):body
+     if(nested){block.className='land-mode';body.append(block)}
+     const subIcon={陆运:'truck',自驾:'car',铁运:'rail'}[mode]
+     block.innerHTML=(nested?'<h3><span class="flex">'+icon(subIcon)+mode+'</span>'+edit(mode)+'</h3>':'')+
+       (mode==='报关'?'<small class="route-cols customs-cols"><span>口岸</span><span>备注</span><span>费用</span></small>':'<small class="route-cols"><span>运输方式</span><span>出发地</span><span>目的地</span><span>费用</span></small>')
+     section.querySelector('[data-transport="'+mode+'"]').onclick=()=>openRoutes(mode)
+     let table=block
+     if(mode!=='报关'){
+       const scroll=document.createElement('div')
+       scroll.className='route-scroll'
+       scroll.innerHTML='<div class="route-fit"><div class="route-table"></div></div>'
+       table=scroll.querySelector('.route-table')
+       table.append(block.querySelector('small.route-cols'))
+       block.append(scroll)
+       routeObserver.observe(scroll)
+     }
+     for(const row of entries){
+       const record=document.createElement('div')
+       record.className='route-record'
+       if(mode==='报关'){
+         const entry=customsData(row)
+         record.innerHTML='<button class="route-cols customs-cols" type="button" aria-haspopup="dialog" title="查看或编辑备注"><span>'+escapeHTML(entry.port)+'</span><span class="route-memo">'+escapeHTML(entry.memo)+'</span><b>'+escapeHTML(entry.quote||'待询价')+'</b></button>'
+         record.firstElementChild.onclick=()=>openMemo(row)
+         block.append(record)
+         continue
+       }
+       const cargo=cargoMode(mode)
+       const type=cargo?cargoType(row):row.method
+       const quote=cargo&&cargoUnit(type)&&row.quote?cargoAmount(row.quote)+' '+cargoUnit(type):row.quote
+       const label=escapeHTML(routeLabel(row,mode))
+       const size=type.endsWith('集装箱')||(type==='海运集装箱拼柜'&&row.containerSize)?'<small>'+escapeHTML(containerLabel(row.containerSize)||'柜型待补充')+'</small>':''
+       record.innerHTML='<button class="route-cols" type="button" aria-haspopup="dialog" title="查看或编辑备注"><span class="route-type" data-type="'+label+'">'+label+size+'</span><span class="origin">'+escapeHTML(row.origin)+'</span><span>'+escapeHTML(row.destination)+'</span><span class="route-cost"><b>'+escapeHTML(quote||'待询价')+'</b></span></button>'
+       record.firstElementChild.onclick=()=>openMemo(row)
+       table.append(record)
+     }
+   }
+   if(body.childElementCount)root.append(section)
+ }
+ root.querySelectorAll('.route-table').forEach(fitRouteTable)
+ if(!root.children.length)root.textContent='没有匹配的记录'
+}
+function updateMoves(row){
+ if(!row)return
+ row.querySelector('.move-up').disabled=!row.previousElementSibling
+ row.querySelector('.move-down').disabled=!row.nextElementSibling
+}
+function moveRoute(row,up){
+ const neighbor=up?row.previousElementSibling:row.nextElementSibling
+ if(!neighbor)return
+ if(up)neighbor.before(row)
+ else neighbor.after(row)
+ updateMoves(row)
+ updateMoves(neighbor)
+ row.scrollIntoView({block:'nearest'})
+}
+function addRouteRow(item){
+ const row=document.createElement('div')
+ row.className='route-entry'
+ row.dataset.method=item?.method||editingMode
+ if(editingMode==='报关'){
+   item=customsData(item)
+   row.classList.add('customs-entry')
+   row.innerHTML='<label>口岸<input name="port" placeholder="口岸" maxlength="80"></label><label>备注<textarea name="memo" placeholder="选填" maxlength="1200"></textarea></label><label>费用<input name="quote" placeholder="金额" maxlength="80"></label>'
+ }else row.innerHTML='<label>出发地<input name="origin" placeholder="出发地" maxlength="60"></label><label>目的地<input name="destination" placeholder="目的地" maxlength="60"></label><label>费用<input name="quote" placeholder="金额 / 单位" maxlength="80"></label><textarea name="memo" aria-label="备注" placeholder="备注（选填）" maxlength="1000"></textarea>'
+ const values=item||{}
+ for(const el of row.querySelectorAll('[name]'))el.value=values[el.name]||''
+ if(editingMode==='陆运'||editingMode==='自驾')roadControls(row,item)
+ if(cargoMode(editingMode))cargoControls(row,item)
+ row.insertAdjacentHTML('beforeend','<div class="route-move"><button type="button" class="move-up"><span aria-hidden="true">↑ </span>上移</button><button type="button" class="move-down"><span aria-hidden="true">↓ </span>下移</button><button type="button" class="remove-route">删除</button></div>')
+ const remove=row.querySelector('.remove-route')
+ row.querySelector('.move-up').onclick=()=>moveRoute(row,true)
+ row.querySelector('.move-down').onclick=()=>moveRoute(row,false)
+ remove.onclick=()=>{
+   const prev=row.previousElementSibling,next=row.nextElementSibling
+   row.remove()
+   updateMoves(prev)
+   updateMoves(next)
+ }
+ $('routeRows').append(row)
+ updateMoves(row.previousElementSibling)
+ updateMoves(row)
+ return row
+}
+function openRoutes(mode){
+ editingMode=mode
+ $('routeTip').textContent=mode==='报关'?'填写口岸、备注和费用，如 150 元 / 台。':mode==='海运'?'集装箱按柜计费，拼柜和滚装按台计费。':mode==='铁运'?'滚装按台，集装箱按柜。费用可带币种，柜型可选择或手填。':'费用可填写币种和单位，如 800 USD / 辆。点保存后生效。'
+ $('routeTitle').textContent='编辑'+mode+'费用'
+ $('routeError').textContent=''
+ $('routeRows').replaceChildren()
+ const entries=routes.filter(row=>modeOf(row)===mode)
+ if(!entries.length)addRouteRow()
+ else entries.forEach(addRouteRow)
+ openScreen('routeEditor')
+}
+$('addRoute').onclick=()=>addRouteRow().querySelector('input').focus()
+$('routeSearch').oninput=showRoutes
+$('cancelRoute').onclick=()=>history.back()
+$('routeForm').onsubmit=e=>{
+ e.preventDefault()
+ const next=routes.filter(row=>modeOf(row)!==editingMode)
+ for(const row of $('routeRows').children){
+   const item={method:row.dataset.method}
+   if(row.dataset.roadType)item.roadType=row.dataset.roadType
+   for(const el of row.querySelectorAll('[name]:enabled'))item[el.name]=el.value.trim()
+   if(editingMode==='报关'){
+     if(!item.port&&!item.memo&&!item.quote)continue
+     if(!item.port){
+       const el=row.querySelector('[name=port]')
+       el.setCustomValidity('请填写口岸')
+       el.reportValidity()
+       el.oninput=()=>el.setCustomValidity('')
+       return
+     }
+     next.push({...item,origin:'',destination:''})
+     continue
+   }
+   if(cargoMode(editingMode)&&cargoUnit(item.method))item.quote=cargoAmount(item.quote)
+   if(!item.origin&&!item.destination&&!item.memo&&!item.quote)continue
+   if(!item.origin||!item.destination){
+     const el=row.querySelector(item.origin?'[name=destination]':'[name=origin]')
+     el.setCustomValidity('请填写出发地和目的地')
+     el.reportValidity()
+     el.oninput=()=>el.setCustomValidity('')
+     return
+   }
+   const customSize=item.containerSize==='other'
+   if(customSize)item.containerSize=row.querySelector('.other-size input').value.trim()
+   if(item.method.endsWith('集装箱')&&!item.containerSize){
+     const size=row.querySelector(customSize?'.other-size input':'[name=containerSize]')
+     size.setCustomValidity('请填写柜型或尺寸，例如 40HQ')
+     size.reportValidity()
+     size.oninput=()=>size.setCustomValidity('')
+     return
+   }
+   next.push(item)
+ }
+ try{localStorage.setItem(routeKey,JSON.stringify(next))}
+ catch{$('routeError').textContent='记录保存失败，请检查浏览器存储权限。';return}
+ routes=next
+ openedGroups.add(routeGroups.find(g=>g.modes.includes(editingMode)).title)
+ $('routeSearch').value=''
+ showRoutes()
+ history.back()
+}
+function render(){
+ const active=viewingRoutes?3:current
+ const tabs=[
+   [2,'history',names[2],'二手车/新转二'],
+   [0,'car',names[0],'新车直出'],
+   [1,'tool',names[1],'新车改装'],
+   [3,'ship','费用参考','费用参考']
+ ]
+ document.querySelector('nav').innerHTML=tabs.map(([id,symbol,name,short])=>'<button data-page="'+id+'" aria-label="'+name+'" aria-pressed="'+(active===id)+'">'+icon(symbol)+'<span class="long">'+name+'</span><span class="short">'+short+'</span></button>').join('')
+ document.querySelector('main').hidden=viewingRoutes
+ $('jump').hidden=viewingRoutes
+ $('freight').hidden=!viewingRoutes
+ if(viewingRoutes){showRoutes();return}
+ const used=current===2
+ const priceInput=s.priceUnit?
+   '<div class="usd-pair"><label class="money"><span>1 美元 =</span><input aria-label="美元车价汇率" inputmode="decimal" autocomplete="off" data-field="usdRate" placeholder="1 美元兑多少元"><span>元</span></label>'+
+   input('usdPrice','美元车辆价格','每辆车价',false,'USD')+'</div><small id="priceHint"></small>':
+   input('price',priceTitle(),'请输入车辆价格')
+ let base=field(priceTitle(),used?'个人、公司或新车渠道采购价':current?'厂家或渠道采购价':'厂家国际部或授权经销商报价',(current?'':group('priceUnit',['人民币','美元']))+priceInput)
+ if(!current){
+ base+=field('车辆退税',s.tax?'按车价比例或每辆固定金额扣减':'直接使用报价，不再扣减',group('tax',['车价含退税','车价未退税'])+(s.tax?group('self',['13%','9%','自定义'])+taxEntry():''))
+ base+=field('车辆运输',s.ship?'填写实际运输费用':'厂家包邮，运费为 0',group('ship',['厂家包邮','自行运输'])+(s.ship?input('freight','自行运输'):''))
+ }else{
+ const options=used?['二手 5%','新车 13%','新能源 9%','不退税','自定义']:['燃油 13%','新能源 9%','不退税','自定义']
+ base+=field('车辆退税',customTax()&&s.taxMode?'按填写金额从合计中扣除':'开票价 × 退税率，从合计中扣除','<div class="tax-options'+(used?' used-tax':'')+'">'+group('tax',options)+'</div>'+taxEntry())
+ if(!used||taxRate()||(customTax()&&!s.taxMode))base+=field('采购开票价','留空时按'+priceTitle()+'计算',input('invoice','采购开票价','默认同采购成本'))
+ const shop=used&&s.tax===0?'汽修厂':used?'汽修厂或改装厂':'改装厂'
+ base+=field('车辆运输',s.ship?(used?'厂家包邮，运费为 0':'口岸或港口前置改装'):'车源地 → '+shop+' → 口岸 / 港口',group('ship',['两段运输',used?'厂家物流':'一次物流'])+(s.ship?(used?'':input('once','一次物流')):input('first','一段运输','一段运输费用')+input('second','二段运输','二段运输费用')))
+ }
+ const numberInput=used?'<input id="vehicleNo" data-field="vehicleNo" aria-label="车辆编号" placeholder="车辆编号" autocomplete="off" value="'+escapeHTML(s.vehicleNo||'')+'">':''
+ let n=1,html=section(n++,'基础成本',base,numberInput+'<label class="qty">数量<input data-field="qty" aria-label="车辆数量" inputmode="numeric" value="'+s.qty+'" placeholder="1">辆</label>')
+ if(current===1)html+=section(n++,'改装费用',field('改装通道','采购开票价 × 通道费率',input('channel','改装通道费率','费率',true))+amount(['tools','改装工具费','参考 500 元，可修改']))
+ if(used)html+=section(n++,'出口手续与整备',usedFees.map(amount).join(''))
+ html+=section(n++,'可选费用',optionalFields(),'可多选')
+ html+=section(n++,'贸易方式',tradeFields(),s.port?'人民币 / 辆':'')
+ html+=section(n,'收款成本',paymentField(),'按整单计费，固定费用只计一次')
+ $('fields').innerHTML=html
+ $('fx').value=fx
+ if(!s.currency||s.priceUnit)document.querySelector('[data-field=usdRate]').value=fx
+ update()
+}
+
+const fmt=n=>Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const yuan=n=>(n<0?'−':'')+'¥ '+fmt(n/100)
+function update(){
+ const rows=[]
+ const cents=k=>Math.round(val(k)*100)
+ const fixedTax=customTax()&&s.taxMode
+ const needPriceFx=s.priceUnit&&!(+fx>0)
+ const needUSD=needPriceFx||(!(+fx>0)&&extras.some(([k])=>s[k+'On']&&s[k+'Unit']&&val(k+'USD')))
+ const price=s.priceUnit?Math.round(cents('usdPrice')*Number(fx)):cents('price')
+ if(s.priceUnit)document.querySelector('.usd-pair').classList.toggle('precise',fx.length>6)
+ if(s.priceUnit)$('priceHint').textContent=needUSD?'':'每辆折合 '+yuan(price)
+ const invoice=s.invoice?cents('invoice'):price
+ const percent=(v,r)=>Math.round(v*Math.round(r*100)/10000)
+ const add=(name,v,dollars)=>rows.push([name,v,dollars])
+ add(priceTitle(),price)
+ if(!current){
+ if(s.tax){
+   if(fixedTax)add('车辆退税（自定义）',-cents('customAmount'))
+   else add('车辆退税 ('+taxRate()+'%)',-percent(price,taxRate()))
+ }
+ add(s.ship?'自行运输':'厂家包邮',s.ship?cents('freight'):0)
+ }else{
+ if(fixedTax)add('车辆退税',-cents('customAmount'))
+ else add(taxRate()?'车辆退税 ('+taxRate()+'%)':'不退税',-percent(invoice,taxRate()))
+ if(!s.ship){add('一段运输',cents('first'));add('二段运输',cents('second'))}
+ else if(current===1)add('一次物流',cents('once'))
+ else add('厂家物流',0)
+ }
+ if(current===1){
+ add('改装通道 ('+val('channel')+'%)',percent(invoice,val('channel')))
+ add('改装工具费',cents('tools'))
+ }
+ if(current===2)usedFees.forEach(([k,t])=>add(t,cents(k)))
+ extras.forEach(([k,t,,amount])=>{
+   if(!s[k+'On'])return
+   if(s[k+'Unit']){
+     const dollars=cents(k+'USD')
+     add(t,Math.round(dollars*Number(fx)),dollars)
+   }else add(t,Math.round(Number(s[k]??amount)*100))
+ })
+ tradeFees[s.port].forEach(([key,name])=>add(name,cents(key)))
+ const qty=val('qty')||1
+ const unit=currency(),rate=[+fx,val('rate_1'),val('rate_2')][s.currency]
+ const base=rows.reduce((a,row)=>a+row[1],0)*qty
+ rows.forEach(row=>row[1]*=qty)
+ const manual=!!s[scoped('receipt')],profit=cents(scoped('profit'))
+ const principal=manual?cents(scoped('receipt')):rate?Math.round(base/rate):0
+ const gross=principal+profit
+ const money=n=>(n<0?'−':'')+fmt(n/100)+' '+unit
+ const info=manual||rate?'计费收款额 '+money(gross)+(profit?'（含另加利润 '+money(profit)+'）':''):'计费基数 '+yuan(base)
+ const missing=needUSD||!rate&&(manual||profit||paymentItems().some(x=>s[x.mode]&&!x.inCny&&val(x.key)))
+ $('basis').textContent=needUSD?(needPriceFx?'请在车辆价格下填写美元汇率':'可选费用含美金，请填写美元汇率'):info+(missing?' · 请填写'+unit+'汇率':manual?'':' · 按整单成本估算，不含手续费')
+ $('basis').classList.toggle('warn',!!missing)
+ let paymentTotal=0
+ for(const {name,key,mode,inCny,suffix} of paymentItems()){
+   const fixed=s[mode],value=cents(key)
+   const cost=fixed?(inCny?value:Math.round(value*rate)):manual?Math.round(percent(gross,val(key))*rate):percent(base+Math.round(profit*rate),val(key))
+   paymentTotal+=cost
+   const detail=fixed?(inCny?'':' · '+money(value)):' · '+val(key)+'%'
+   if(!missing&&(!suffix||cost))add(name+detail,cost)
+ }
+ $('payTotal').textContent=missing?'待填汇率':yuan(paymentTotal)
+ const total=base+paymentTotal
+ const usd=+fx>0?(total<0?'−':'')+'$ '+fmt(total/100/Number(fx))+' USD':'待填写美元汇率'
+ const trade=tradeNames[s.port]
+ const title=trade+' · '+qty+' 辆'
+ const shown=missing?'待填汇率':yuan(total)
+ $('orderTitle').textContent=qty+' 辆成本'
+ const ref=current===2?s.vehicleNo?.trim():''
+ $('vehicleRef').hidden=!ref
+ $('vehicleRef').textContent=ref?'车辆编号：'+ref:''
+ $('trade').textContent=trade
+ $('total').textContent=missing?shown:shown+' CNY'
+ $('usd').textContent=+fx>0&&!missing?usd:''
+ $('rateHint').textContent=+fx>0?'美元汇率':'待填写美元汇率'
+ const dual=(v,vehicle=false,dollars)=>{
+   const dollar=dollars!=null?dollars*qty/100:vehicle&&s.priceUnit?val('usdPrice')*qty:+fx>0?v/100/Number(fx):null
+   const signed=n=>(n<0?'−':'')+fmt(n)
+   return [dollar===null?'—':signed(dollar),vehicle&&needPriceFx?'—':signed(v/100)]
+ }
+ const line=(t,v,kind='',dollars)=>{
+   const [us,cn]=dual(v,kind==='vehicle',dollars)
+   const color=v<0?'minus':''
+   return '<div class="line '+kind+'"'+(kind==='vehicle'?' id="vehicleLine"':'')+'><span>'+escapeHTML(t)+'</span><b class="'+color+'">'+us+'</b><b class="'+color+'">'+cn+'</b></div>'
+ }
+ const reportLine=(t,v,vehicle=false,dollars)=>{
+   const [us,cn]=dual(v,vehicle,dollars)
+   return t+'  '+(us==='—'?'':us+' USD / ')+cn+' CNY'
+ }
+ const notes=needUSD?['请填写美元汇率后查看整单明细']:[info]
+ if(s.priceUnit&&qty>1)notes.unshift('每辆车价 USD '+fmt(val('usdPrice'))+' × '+qty+' 辆')
+ if(rate)notes.push('1 '+unit+' = '+rate+' CNY')
+ if(+fx&&unit!=='USD')notes.push('1 USD = '+fx+' CNY')
+ if(manual||profit)notes.push('利润只影响手续费，不计入成本')
+ const totals=missing?'<div class="line sum"><span>整单成本</span><b>—</b><b>待填汇率</b></div>':line('整单成本',total,'sum')+(qty>1?line('平均每辆',total/qty):'')
+ $('lines').innerHTML='<small>'+title+' · 整单费用</small><div class="line currencies"><span>费用项目</span><b>美元 USD</b><b>人民币 CNY</b></div>'+line(rows[0][0],rows[0][1],'vehicle')+(needUSD?'':rows.slice(1).map(([t,v,d])=>line(t,v,'',d)).join(''))+totals+'<small>'+notes.join('<br>')+'</small>'
+ $('jump').innerHTML='<span>'+title+'<br><strong>'+shown+'</strong></span><span>'+(needUSD?'请填美元汇率':missing?'请填收款汇率':usd)+'<br>汇率与明细 ↓</span>'
+ report=[names[current]+' · '+title,...(ref?['车辆编号：'+ref]:[]),...((current===1||current===2&&taxRate())?[reportLine('每辆开票价',invoice)]:[]),...notes,...rows.map(([t,v,d],i)=>reportLine(t,v,i===0,d)),reportLine('整单成本',total),reportLine('平均每辆',total/qty)].join('\n')
+ $('copy').disabled=!!missing
+ $('copy').innerHTML=copyLabel
+}
+document.addEventListener('change',e=>{
+ const el=e.target
+ if(el.dataset.unit){s[el.dataset.unit]=Number(el.value);render()}
+ if(el.dataset.field==='qty'){el.value=s.qty=String(val('qty')||1);update()}
+})
+document.addEventListener('input',e=>{
+ const el=e.target,k=el.dataset.field
+ if(!k&&el.id!=='fx')return
+ if(k==='vehicleNo'){s.vehicleNo=el.value;update();return}
+ const raw=el.value.trim().replace(/[,，\s]/g,'').replace('。','.')
+ const dollar=el.id==='fx'||k==='usdRate'
+ const valid=k==='qty'?/^\d{0,4}$/:dollar||k.startsWith('rate_')?/^\d{0,4}(\.\d{0,6})?$/:/^\d{0,9}(\.\d{0,2})?$/
+ if(!valid.test(raw)||(k==='qty'&&raw&&+raw<1)||(['feeRate','feeRateHK','channel','customRate'].includes(k)&&+raw>100)){
+ el.value=dollar?fx:s[k]||''
+ el.setCustomValidity(k==='qty'?'请输入 1 至 9999 的整数':'请输入有效数字，费率不超过 100%，金额最多两位小数')
+ el.reportValidity()
+ return
+ }
+ el.setCustomValidity('')
+ el.value=raw==='.'?'0.':raw
+ if(dollar){
+   fx=el.value
+   if(k==='usdRate')$('fx').value=fx
+   else if(!s.currency||s.priceUnit)document.querySelector('[data-field=usdRate]').value=fx
+ }else s[k]=el.value
+ update()
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const {key,index,page,toggle}=b.dataset
+ if(page!==undefined){
+   viewingRoutes=page==='3'
+   if(!viewingRoutes){current=+page;s=pages[current]}
+   window.scrollTo(0,0)
+ }
+ else if(key)s[key]=+index
+ else if(toggle)s[toggle+'On']=!s[toggle+'On']
+ else return
+ render()
+ const target=toggle?document.querySelector('[data-toggle="'+toggle+'"]'):key?document.querySelector('[data-key="'+key+'"][data-index="'+index+'"]'):document.querySelector('[data-page="'+page+'"]')
+ target.focus({preventScroll:true})
+})
+$('jump').onclick=()=>$('summary').scrollIntoView({behavior:'smooth'})
+const dialog=$('dialog'),area=dialog.querySelector('textarea')
+$('reset').onclick=()=>{
+ area.hidden=true
+ $('prompt').textContent='重置当前通道？其他通道和美元汇率将保留。'
+ dialog.returnValue=''
+ dialog.onclose=()=>{if(dialog.returnValue==='confirm'){s=pages[current]=fresh(current);render();window.scrollTo(0,0)}}
+ dialog.showModal()
+}
+function copySelection(text){
+ const temp=document.createElement('textarea')
+ temp.readOnly=true
+ temp.value=text
+ temp.style.cssText='position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;font-size:16px'
+ const prev=document.activeElement
+ document.body.append(temp)
+ try{
+   temp.focus({preventScroll:true})
+   temp.select()
+   temp.setSelectionRange(0,text.length)
+   return document.execCommand('copy')
+ }catch{return false}
+ finally{temp.remove();prev?.focus({preventScroll:true})}
+}
+$('copy').onclick=async()=>{
+ const text=report
+ let ok=false
+ if(window.isSecureContext&&navigator.clipboard?.writeText){
+   try{await navigator.clipboard.writeText(text);ok=true}catch{}
+ }
+ if(!ok)ok=copySelection(text)
+ if(ok){$('copy').textContent='已复制';return}
+ dialog.onclose=null
+ $('prompt').textContent='浏览器未允许自动复制，请复制已选中的明细'
+ area.hidden=false;area.value=text;dialog.showModal();area.focus();area.select()
+}
+
+const fxKey='autoCalculator.fx.v1'
+const validFx=v=>typeof v==='string'&&(!v||(/^\d{0,4}(\.\d{0,6})?$/.test(v)&&+v>0))
+try{
+ const saved=localStorage.getItem(fxKey)
+ if(validFx(saved))fx=saved
+}catch{}
+const packageStatus=$('packageStatus')
+function validPage(page,i,items){
+ if(!page||typeof page!=='object'||Array.isArray(page))return false
+ const limits=new Map(Object.entries({tax:[1,3,4][i],self:2,currency:2,port:4,priceUnit:i?0:1,ship:1,mode:1,modeHK:1,taxMode:1,cny:1,cnyHK:1}))
+ const amounts=new Set(['price','usdPrice','invoice','customAmount','customRate','freight','first','second','once','channel','tools','feeRate','feeRateHK','fixedCNY','fixedCNYHK',...usedFees.map(f=>f[0]),...tradeFees.flat().map(f=>f[0])])
+ for(const [key] of items){
+   limits.set(key+'Unit',1)
+   amounts.add(key);amounts.add(key+'USD')
+ }
+ return Object.keys(fresh(i)).every(k=>Object.hasOwn(page,k))&&Object.entries(page).every(([k,v])=>{
+   if(limits.has(k))return Number.isInteger(v)&&v>=0&&v<=limits.get(k)
+   if(k.endsWith('On'))return typeof v==='boolean'&&amounts.has(k.slice(0,-2))
+   if(typeof v!=='string')return false
+   if(k==='vehicleNo')return true
+   if(k==='qty')return /^\d{1,4}$/.test(v)&&+v>0
+   if(/^rate_[12]$/.test(k))return /^\d{0,4}(\.\d{0,6})?$/.test(v)
+   if(['customRate','channel','feeRate','feeRateHK'].includes(k)&&+v>100)return false
+   return (amounts.has(k)||/^(feeHK|fee|profit|receipt)_[012]$/.test(k))&&/^\d{0,9}(\.\d{0,2})?$/.test(v)
+ })
+}
+function validPackage(data){
+ if(data?.app!=='autoCalculator'||data.version!==1||!validFx(data.fx))return false
+ const {extras,tradeNotes,routes,pages}=data
+ return Array.isArray(extras)&&extras.every(a=>Array.isArray(a)&&a.length===4&&a.every(v=>typeof v==='string')&&/^(lang|cert|test|extra_\d+)$/.test(a[0])&&a[1].trim()&&validAmount(a[3]))&&
+ [0,1].every(i=>new Set(extras.map(a=>a[i])).size===extras.length)&&
+ Array.isArray(tradeNotes)&&tradeNotes.length===5&&tradeNotes.every(v=>typeof v==='string')&&
+ Array.isArray(routes)&&routes.every(r=>r&&['origin','destination','method','quote','memo'].every(k=>typeof r[k]==='string')&&Object.values(r).every(v=>typeof v==='string'))&&
+ Array.isArray(pages)&&pages.length===3&&pages.every((p,i)=>validPage(p,i,extras))
+}
+$('exportPack').onclick=()=>{
+ packageStatus.textContent=''
+ const draft=readSettings()
+ if(!draft)return
+ const data={app:'autoCalculator',version:1,fx:draft.next,tradeNotes:draft.draft,extras:draft.items,routes,pages:structuredClone(pages)}
+ for(const page of data.pages)removeDeletedFees(page,data.extras)
+ if(!validPackage(data)){packageStatus.textContent='请检查车辆数量和输入内容，再导出。';return}
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ link.download='汽车计算器-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.json'
+ document.body.append(link)
+ link.click()
+ link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ packageStatus.textContent='已生成 JSON 文件，包含 '+routes.length+' 条费用参考。请妥善保管。'
+}
+$('importPack').onclick=()=>$('packFile').click()
+$('packFile').onchange=async e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ if(!file)return
+ packageStatus.textContent=''
+ let data
+ try{
+   data=JSON.parse(await file.text())
+   if(!validPackage(data))throw Error()
+   data.routes=data.routes.map(withoutDate)
+ }catch{
+   packageStatus.textContent='数据包无效，请选择汽车计算器导出的 JSON 文件。'
+   return
+ }
+ area.hidden=true
+ $('prompt').textContent='导入 '+data.routes.length+' 条费用参考和 '+data.extras.length+' 项可选费用？将替换当前设置、费用参考和三个通道的填写内容，建议先导出备份。'
+ dialog.returnValue=''
+ dialog.onclose=()=>{
+   dialog.onclose=null
+   if(dialog.returnValue!=='confirm')return
+   try{
+     saveSettings([[storageKey,data.extras],[noteKey,data.tradeNotes],[routeKey,data.routes],[fxKey,data.fx]])
+   }catch{
+     packageStatus.textContent='导入失败，请检查浏览器存储权限或剩余空间。'
+     return
+   }
+   ;({fx,extras,tradeNotes,routes,pages}=data)
+   s=pages[current]
+   $('routeSearch').value=''
+   render()
+   loadSettings()
+   packageStatus.textContent='已导入。三个通道的填写内容仅本次打开有效。'
+ }
+ dialog.showModal()
+}
+function saveSettings(entries){
+ const previous=entries.map(([key])=>[key,localStorage.getItem(key)])
+ let count=0
+ try{
+   for(const [key,value] of entries){
+     localStorage.setItem(key,key===fxKey?value:JSON.stringify(value))
+     count++
+   }
+ }catch(err){
+   for(const [key,value] of previous.slice(0,count).reverse()){
+     if(value===null)localStorage.removeItem(key)
+     else localStorage.setItem(key,value)
+   }
+   throw err
+ }
+}
+
+render()
+if(history.state?.screen==='routeEditor'&&transportModes.includes(history.state.mode)){
+ const mode=history.state.mode
+ history.replaceState(null,'',location.pathname+location.search)
+ viewingRoutes=true
+ render()
+ openRoutes(mode)
+}else if(history.state?.screen==='preferences'||history.state?.screen==='extrasEditor'){
+ history.replaceState(null,'',location.pathname+location.search)
+ $('settings').click()
+}
+</script>
+</body></html>
